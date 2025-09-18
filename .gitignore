@@ -22,3 +22,4 @@ flake.lock
 **/.env.*
 
 docker-compose.override.yml
+nginx/ssl/pem/
