@@ -9,9 +9,17 @@ services:
       - ${NGINX_TLS_PORT:-443}:443
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf
-      - ./nginx/ssl/pem/fullchain.pem:/etc/nginx/ssl/pem/fullchain.pem
-      - ./nginx/ssl/pem/privkey.pem:/etc/nginx/ssl/pem/privkey.pem
+      - letsencrypt_data:/etc/letsencrypt
+    entrypoint: "/bin/sh -c 'while :; do sleep 10d & wait $${!}; nginx -s reload; done & nginx -g \"daemon off;\"'"
 
+  certbot:
+    image: certbot/certbot:latest
+    depends_on:
+      - nginx
+    volumes:
+      - letsencrypt_data:/etc/letsencrypt
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 10d & wait $${!}; done;'"
+      
   # You do not need this if you have configured to use your own s3 file storage
   minio:
     restart: on-failure
@@ -229,3 +237,5 @@ services:
 volumes:
   postgres_data:
   minio_data:
+  letsencrypt_data:
+    external: true
